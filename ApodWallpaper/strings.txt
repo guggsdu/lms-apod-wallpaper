@@ -1,0 +1,176 @@
+PLUGIN_APODWALLPAPER
+	EN	NASA wallpaper (APOD)
+	DE	NASA-Hintergrund (APOD)
+
+PLUGIN_APODWALLPAPER_DESC
+	EN	Shows NASA's Astronomy Picture of the Day as clock wallpaper on Squeezebox Touch and Radio, optionally with a caption translated by a local language model.
+	DE	Zeigt das NASA-Bild des Tages (APOD) als Hintergrund der Uhr auf Squeezebox Touch und Radio, optional mit einer von einem lokalen Sprachmodell übersetzten Bildunterschrift.
+
+PLUGIN_APODWALLPAPER_APPLET_DESC
+	EN	NASA picture of the day behind the clock. Needs the Lyrion plugin of the same name. Tap the screen (Touch) or press the knob (Radio) to show the caption.
+	DE	NASA-Bild des Tages hinter der Uhr. Benötigt das gleichnamige Lyrion-Plugin. Antippen (Touch) bzw. Drehknopf drücken (Radio) zeigt die Bildunterschrift.
+
+PLUGIN_APODWALLPAPER_STATUS
+	EN	Current picture
+	DE	Aktuelles Bild
+
+PLUGIN_APODWALLPAPER_CURRENT
+	EN	Current wallpaper
+	DE	Aktueller Hintergrund
+
+PLUGIN_APODWALLPAPER_HISTORY
+	EN	Earlier pictures
+	DE	Frühere Bilder
+
+PLUGIN_APODWALLPAPER_NONE
+	EN	No picture yet
+	DE	Noch kein Bild vorhanden
+
+PLUGIN_APODWALLPAPER_NEXT
+	EN	Next fetch:
+	DE	Nächster Abruf:
+
+PLUGIN_APODWALLPAPER_OVERVIEW
+	EN	Open overview page
+	DE	Übersichtsseite öffnen
+
+PLUGIN_APODWALLPAPER_FETCH_NOW
+	EN	Fetch new picture now
+	DE	Jetzt neues Bild holen
+
+PLUGIN_APODWALLPAPER_FETCH_STARTED
+	EN	Fetching a new picture. Reload this page in a minute.
+	DE	Neues Bild wird geholt. Seite in etwa einer Minute neu laden.
+
+PLUGIN_APODWALLPAPER_RUNNING
+	EN	Fetching new picture …
+	DE	Neues Bild wird geholt …
+
+PLUGIN_APODWALLPAPER_NOIMAGE
+	EN	No new picture found
+	DE	Kein neues Bild gefunden
+
+PLUGIN_APODWALLPAPER_IMAGE_ERROR
+	EN	Picture could not be loaded:
+	DE	Bild konnte nicht geladen werden:
+
+PLUGIN_APODWALLPAPER_SOURCE
+	EN	Picture source (APOD address)
+	DE	Bildquelle (APOD-Adresse)
+
+PLUGIN_APODWALLPAPER_SOURCE_DESC
+	EN	Address of the APOD API. Default: https://api.nasa.gov/planetary/apod
+	DE	Adresse der APOD-Schnittstelle. Standard: https://api.nasa.gov/planetary/apod
+
+PLUGIN_APODWALLPAPER_APIKEY
+	EN	API key
+	DE	API-Key
+
+PLUGIN_APODWALLPAPER_APIKEY_DESC
+	EN	DEMO_KEY works for a few requests per day. A free personal key is available at https://api.nasa.gov
+	DE	DEMO_KEY reicht für wenige Abrufe am Tag. Einen kostenlosen eigenen Key gibt es unter https://api.nasa.gov
+
+PLUGIN_APODWALLPAPER_FALLBACK
+	EN	Website fallback
+	DE	Website-Fallback
+
+PLUGIN_APODWALLPAPER_FALLBACK_DESC
+	EN	If the API does not answer, read the picture from the APOD website instead.
+	DE	Wenn die Schnittstelle nicht antwortet, das Bild stattdessen von der APOD-Webseite lesen.
+
+PLUGIN_APODWALLPAPER_FALLBACK_LABEL
+	EN	Use APOD website if the API fails
+	DE	APOD-Webseite verwenden, wenn die Schnittstelle ausfällt
+
+PLUGIN_APODWALLPAPER_LLM
+	EN	Local language model
+	DE	Lokales Sprachmodell
+
+PLUGIN_APODWALLPAPER_LLM_DESC
+	EN	Translates the picture title into German with Ollama. Without it, the English title is shown.
+	DE	Übersetzt den Bildtitel mit Ollama ins Deutsche. Ohne bleibt der englische Titel.
+
+PLUGIN_APODWALLPAPER_LLM_LABEL
+	EN	Translate caption
+	DE	Bildunterschrift übersetzen
+
+PLUGIN_APODWALLPAPER_OLLAMA_URL
+	EN	Ollama address
+	DE	Ollama-Adresse
+
+PLUGIN_APODWALLPAPER_OLLAMA_URL_DESC
+	EN	Address of the Ollama server, as seen from the Lyrion server.
+	DE	Adresse des Ollama-Servers, vom Lyrion-Server aus gesehen.
+
+PLUGIN_APODWALLPAPER_MODEL
+	EN	Model
+	DE	Modell
+
+PLUGIN_APODWALLPAPER_MODEL_DESC
+	EN	Ollama model used for the translation. Choose from the list or enter a name.
+	DE	Ollama-Modell für die Übersetzung. Aus der Liste wählen oder Namen eingeben.
+
+PLUGIN_APODWALLPAPER_MODELS_FOUND
+	EN	Installed models:
+	DE	Installierte Modelle:
+
+PLUGIN_APODWALLPAPER_TEST
+	EN	Test connection
+	DE	Verbindung testen
+
+PLUGIN_APODWALLPAPER_TEST_STARTED
+	EN	Test started. Reload this page in a few seconds.
+	DE	Test gestartet. Seite in einigen Sekunden neu laden.
+
+PLUGIN_APODWALLPAPER_TEST_RUNNING
+	EN	Test running …
+	DE	Test läuft …
+
+PLUGIN_APODWALLPAPER_TEST_ERROR
+	EN	Error:
+	DE	Fehler:
+
+PLUGIN_APODWALLPAPER_TEST_OFF
+	EN	Language model is switched off.
+	DE	Sprachmodell ist ausgeschaltet.
+
+PLUGIN_APODWALLPAPER_DEVICES
+	EN	Devices
+	DE	Geräte
+
+PLUGIN_APODWALLPAPER_DEVICES_DESC
+	EN	Devices that show the wallpaper. The applet must be installed once on each device (Settings → Advanced → Applet installer). Changes take effect within 15 minutes.
+	DE	Geräte, die den Hintergrund zeigen. Das Applet muss auf jedem Gerät einmal installiert sein (Einstellungen → Erweitert → Applet-Installation). Änderungen wirken innerhalb von 15 Minuten.
+
+PLUGIN_APODWALLPAPER_NO_DEVICES
+	EN	No Squeezebox Touch or Radio connected.
+	DE	Keine Squeezebox Touch oder Radio verbunden.
+
+PLUGIN_APODWALLPAPER_TIMES
+	EN	Fetch times
+	DE	Abrufzeiten
+
+PLUGIN_APODWALLPAPER_TIMES_DESC
+	EN	Up to four times per day at which a new picture is fetched. Leave empty fields unused.
+	DE	Bis zu vier Uhrzeiten am Tag, zu denen ein neues Bild geholt wird. Leere Felder werden ignoriert.
+
+PLUGIN_APODWALLPAPER_BRIGHTNESS
+	EN	Wallpaper brightness
+	DE	Helligkeit des Hintergrunds
+
+PLUGIN_APODWALLPAPER_BRIGHTNESS_DESC
+	EN	Darkens the picture so the clock stays readable.
+	DE	Dunkelt das Bild ab, damit die Uhr gut lesbar bleibt.
+
+PLUGIN_APODWALLPAPER_INFOTIME
+	EN	Caption display time
+	DE	Anzeigedauer der Bildunterschrift
+
+PLUGIN_APODWALLPAPER_INFOTIME_DESC
+	EN	How long the caption stays visible after tapping the screen (Touch) or pressing the knob (Radio).
+	DE	Wie lange die Bildunterschrift nach Antippen (Touch) bzw. Drücken des Drehknopfs (Radio) sichtbar bleibt.
+
+PLUGIN_APODWALLPAPER_DEFAULT
+	EN	default
+	DE	Standard
+

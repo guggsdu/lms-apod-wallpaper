@@ -1,0 +1,60 @@
+# ApodWallpaper – NASA picture of the day as clock wallpaper
+
+A Lyrion Music Server plugin with a SqueezePlay applet that shows NASA's
+*Astronomy Picture of the Day* (APOD) as the background of the clock on the
+Squeezebox Touch and Squeezebox Radio. Optionally, a local language model
+(Ollama) translates the picture title into German for the caption.
+
+- Tap the screen (Touch) or press the knob (Radio) to show the caption without
+  closing the clock. A second press behaves as usual (opens the menu; if the
+  device is off, it switches on).
+- Overview page with the current picture and history:
+  `http://<lyrion-server>:9000/apodwallpaper/`
+
+## Installation
+
+1. In Lyrion go to *Settings → Plugins* and add this URL under additional
+   repositories at the bottom of the page:
+   `https://raw.githubusercontent.com/<owner>/lms-apod-wallpaper/main/repo.xml`
+2. Tick "NASA wallpaper (APOD)", save and restart Lyrion.
+3. On each Squeezebox: *Settings → Advanced → Applet Installer →
+   NASA wallpaper (APOD)* and install it. The device restarts afterwards.
+
+On its first start the applet sets the screensaver for "stopped" and "off" to
+the clock with transparent background. If a device is deselected in the
+plugin settings, the applet restores the previous values.
+
+## Settings (plugin)
+
+| Setting | Default |
+|---|---|
+| Picture source (APOD address) | `https://api.nasa.gov/planetary/apod` |
+| API key | `DEMO_KEY` (get your own free key at https://api.nasa.gov) |
+| Website fallback if the API does not answer | on |
+| Local language model for the caption | on (`http://localhost:11434`, `qwen2.5:7b`) |
+| Devices showing the wallpaper | all Touch/Radio |
+| Fetch times (up to 4) | 06:15, 18:15 |
+| Wallpaper brightness | 70 % |
+| Caption display time | 20 s |
+
+Without the language model the original English title is used as caption.
+
+## How it works
+
+- `ApodWallpaper/` – the plugin (Perl). Fetches the picture (API, otherwise
+  the APOD website), translates the title, scales the picture per device type
+  with `Image::Scale` and serves `info.txt`, the pictures, the overview page and
+  the applet ZIP under `/apodwallpaper/`. It offers the applet to the devices'
+  Applet Installer.
+- `applet/ApodWallpaper/` – the SqueezePlay applet (Lua). Fetches `info.txt`
+  and the picture from the connected Lyrion server, crops and dims it and draws
+  the caption itself.
+
+## Releasing a new version
+
+1. Bump the version in `ApodWallpaper/install.xml` (plugin) and/or
+   `APPLET_VERSION` (applet).
+2. Run `./build.sh`. It creates `dist/ApodWallpaper-<version>.zip` and
+   updates `repo.xml`.
+3. Commit and push `repo.xml`, then create the GitHub release `v<version>`
+   with the ZIP from `dist/` attached.

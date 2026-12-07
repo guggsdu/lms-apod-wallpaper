@@ -1,0 +1,81 @@
+[% PROCESS settings/header.html %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_STATUS" desc="" %]
+		[% IF current %]
+			<a href="/apodwallpaper/" target="_blank"><img src="/apodwallpaper/[% current.date %]-baby.jpg" alt="" style="max-width:240px;max-height:180px;float:left;margin-right:12px"></a>
+			<b>[% current.caption | html %]</b><br>
+			[% current.title | html %] ([% current.date %])<br>
+		[% END %]
+		[% IF status %]<span[% IF statusError %] style="color:#c00"[% END %]>[% status | html %]</span><br>[% END %]
+		[% IF nextRun %][% "PLUGIN_APODWALLPAPER_NEXT" | string %] [% nextRun %]<br>[% END %]
+		<a href="/apodwallpaper/" target="_blank">[% "PLUGIN_APODWALLPAPER_OVERVIEW" | string %]</a><br>
+		<input type="submit" class="stdclick" name="fetchNow" value="[% "PLUGIN_APODWALLPAPER_FETCH_NOW" | string %]">
+		<div style="clear:both"></div>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_SOURCE" desc="PLUGIN_APODWALLPAPER_SOURCE_DESC" %]
+		<input type="text" class="stdedit" name="pref_apiUrl" id="apiUrl" value="[% prefs.pref_apiUrl | html %]" size="50">
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_APIKEY" desc="PLUGIN_APODWALLPAPER_APIKEY_DESC" %]
+		<input type="text" class="stdedit" name="pref_apiKey" id="apiKey" value="[% prefs.pref_apiKey | html %]" size="50">
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_FALLBACK" desc="PLUGIN_APODWALLPAPER_FALLBACK_DESC" %]
+		<input type="checkbox" name="pref_htmlFallback" id="htmlFallback" value="1" [% IF prefs.pref_htmlFallback %]checked[% END %]>
+		<label for="htmlFallback">[% "PLUGIN_APODWALLPAPER_FALLBACK_LABEL" | string %]</label>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_LLM" desc="PLUGIN_APODWALLPAPER_LLM_DESC" %]
+		<input type="checkbox" name="pref_llm" id="llm" value="1" [% IF prefs.pref_llm %]checked[% END %]>
+		<label for="llm">[% "PLUGIN_APODWALLPAPER_LLM_LABEL" | string %]</label>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_OLLAMA_URL" desc="PLUGIN_APODWALLPAPER_OLLAMA_URL_DESC" %]
+		<input type="text" class="stdedit" name="pref_ollamaUrl" id="ollamaUrl" value="[% prefs.pref_ollamaUrl | html %]" size="50">
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_MODEL" desc="PLUGIN_APODWALLPAPER_MODEL_DESC" %]
+		<input type="text" class="stdedit" name="pref_ollamaModel" id="ollamaModel" list="apodModels" value="[% prefs.pref_ollamaModel | html %]" size="30">
+		<datalist id="apodModels">
+			[% FOREACH m IN models %]<option value="[% m | html %]">[% END %]
+		</datalist>
+		[% IF models.size %]<br>[% "PLUGIN_APODWALLPAPER_MODELS_FOUND" | string %] [% models.join(', ') | html %][% END %]
+		<br><input type="submit" class="stdclick" name="testLlm" value="[% "PLUGIN_APODWALLPAPER_TEST" | string %]">
+		[% IF llmTest %]&nbsp;[% llmTest | html %][% END %]
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_DEVICES" desc="PLUGIN_APODWALLPAPER_DEVICES_DESC" %]
+		[% IF devices.size %]
+			[% FOREACH d IN devices %]
+				<input type="checkbox" name="player_[% d.id %]" id="player_[% loop.index %]" value="1" [% IF d.enabled %]checked[% END %]>
+				<label for="player_[% loop.index %]">[% d.name | html %] ([% d.model %])</label><br>
+			[% END %]
+		[% ELSE %]
+			[% "PLUGIN_APODWALLPAPER_NO_DEVICES" | string %]
+		[% END %]
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_TIMES" desc="PLUGIN_APODWALLPAPER_TIMES_DESC" %]
+		[% FOREACH i IN [1, 2, 3, 4] %][% key = "pref_time$i" %]
+			<input type="time" class="stdedit" name="[% key %]" value="[% prefs.$key | html %]" style="width:7em">
+		[% END %]
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_BRIGHTNESS" desc="PLUGIN_APODWALLPAPER_BRIGHTNESS_DESC" %]
+		<select class="stdedit" name="pref_brightness" id="brightness">
+			[% FOREACH b IN brightnessOptions %]
+				<option value="[% b %]" [% IF prefs.pref_brightness == b %]selected[% END %]>[% b %] %[% IF b == 70 %] ([% "PLUGIN_APODWALLPAPER_DEFAULT" | string %])[% END %]</option>
+			[% END %]
+		</select>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_INFOTIME" desc="PLUGIN_APODWALLPAPER_INFOTIME_DESC" %]
+		<select class="stdedit" name="pref_infoTime" id="infoTime">
+			[% FOREACH t IN infoTimeOptions %]
+				<option value="[% t %]" [% IF prefs.pref_infoTime == t %]selected[% END %]>[% t %] s[% IF t == 20 %] ([% "PLUGIN_APODWALLPAPER_DEFAULT" | string %])[% END %]</option>
+			[% END %]
+		</select>
+	[% END %]
+
+[% PROCESS settings/footer.html %]

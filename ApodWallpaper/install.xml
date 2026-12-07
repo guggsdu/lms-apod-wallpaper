@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<extension>
+	<name>PLUGIN_APODWALLPAPER</name>
+	<module>Plugins::ApodWallpaper::Plugin</module>
+	<version>0.1.1</version>
+	<description>PLUGIN_APODWALLPAPER_DESC</description>
+	<creator>sysad</creator>
+	<category>tools</category>
+	<defaultState>enabled</defaultState>
+	<optionsURL>plugins/ApodWallpaper/settings/basic.html</optionsURL>
+	<targetApplication>
+		<id>Lyrion Music Server</id>
+		<minVersion>8.0</minVersion>
+		<maxVersion>*</maxVersion>
+	</targetApplication>
+</extension>

@@ -59,16 +59,8 @@ PLUGIN_APODWALLPAPER_SOURCE
 	DE	Bildquelle (APOD-Adresse)
 
 PLUGIN_APODWALLPAPER_SOURCE_DESC
-	EN	Address of the APOD API. Default: https://api.nasa.gov/planetary/apod
-	DE	Adresse der APOD-Schnittstelle. Standard: https://api.nasa.gov/planetary/apod
-
-PLUGIN_APODWALLPAPER_APIKEY
-	EN	API key
-	DE	API-Key
-
-PLUGIN_APODWALLPAPER_APIKEY_DESC
-	EN	DEMO_KEY works for a few requests per day. A free personal key is available at https://api.nasa.gov
-	DE	DEMO_KEY reicht für wenige Abrufe am Tag. Einen kostenlosen eigenen Key gibt es unter https://api.nasa.gov
+	EN	Address of NASA's APOD API (no key needed). Default: https://science.nasa.gov/wp-json/wp/v2/apod-basic
+	DE	Adresse der APOD-Schnittstelle der NASA (kein Key nötig). Standard: https://science.nasa.gov/wp-json/wp/v2/apod-basic
 
 PLUGIN_APODWALLPAPER_FALLBACK
 	EN	Website fallback

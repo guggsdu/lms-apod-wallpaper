@@ -2,7 +2,7 @@
 <extension>
 	<name>PLUGIN_APODWALLPAPER</name>
 	<module>Plugins::ApodWallpaper::Plugin</module>
-	<version>0.2.6</version>
+	<version>0.3.0</version>
 	<description>PLUGIN_APODWALLPAPER_DESC</description>
 	<creator>guggsdu</creator>
 	<category>tools</category>

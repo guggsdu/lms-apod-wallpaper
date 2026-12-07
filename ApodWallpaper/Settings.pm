@@ -21,7 +21,7 @@ sub name { 'PLUGIN_APODWALLPAPER' }
 sub page { 'plugins/ApodWallpaper/settings/basic.html' }
 
 sub prefs {
-	return ($prefs, qw(apiUrl apiKey htmlFallback language translator ollamaUrl ollamaModel
+	return ($prefs, qw(apiUrl htmlFallback language translator ollamaUrl ollamaModel
 		geminiKey geminiModel time1 time2 time3 time4 brightness infoTime));
 }
 

@@ -29,8 +29,7 @@ plugin settings, the applet restores the previous values.
 
 | Setting | Default |
 |---|---|
-| Picture source (APOD address) | `https://api.nasa.gov/planetary/apod` |
-| API key | `DEMO_KEY` (get your own free key at https://api.nasa.gov) |
+| Picture source (APOD address) | `https://science.nasa.gov/wp-json/wp/v2/apod-basic` (NASA's APOD API, no key needed) |
 | Website fallback if the API does not answer | on |
 | Caption language | language of the Lyrion server; "English" keeps NASA's original title |
 | Translation service | Ollama; alternatively Google Gemini or none |

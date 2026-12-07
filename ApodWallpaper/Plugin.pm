@@ -34,6 +34,7 @@ use Slim::Utils::Prefs;
 use Slim::Utils::Strings qw(string);
 use Slim::Utils::Timers;
 
+use constant API => 'https://science.nasa.gov/wp-json/wp/v2/apod-basic';
 use constant KEEP     => 10;      # pictures kept in the history
 use constant WEB_MAX  => 1600;    # longest edge of the browser version
 use constant TRIES    => 8;       # attempts to find a random older picture
@@ -58,8 +59,7 @@ my $log = Slim::Utils::Log->addLogCategory({
 my $prefs = preferences('plugin.apodwallpaper');
 
 $prefs->init({
-	apiUrl          => 'https://api.nasa.gov/planetary/apod',
-	apiKey          => 'DEMO_KEY',
+	apiUrl          => API,
 	htmlFallback    => 1,
 	# 0.1.x (pref "llm" exists) only produced German captions
 	language        => sub { defined $prefs->get('llm') ? 'de' : _defaultLanguage() },
@@ -130,6 +130,9 @@ sub initPlugin {
 	$class->SUPER::initPlugin(@_);
 
 	mkpath(_dir()) unless -d _dir();
+
+	# The legacy api.nasa.gov APOD API was archived on 2026-12-01
+	$prefs->set('apiUrl', API) if ($prefs->get('apiUrl') || '') =~ m{api\.nasa\.gov/planetary/apod};
 
 	if (main::WEBUI) {
 		require Plugins::ApodWallpaper::Settings;
@@ -286,24 +289,38 @@ sub _get {
 }
 
 # APOD entry { date, title, explanation, url } or undef (e.g. a video)
+#
+# NASA's APOD API (WordPress, no key): <api>?per_page=1 returns the newest
+# entry, <api>/YYMMDD a given day. The picture is in "hdurl" ("url" is the
+# article page); it is served by a scaling service, so ask for 1600 px.
 sub _apod {
 	my ($date, $cb) = @_;
 
-	my $api = $prefs->get('apiUrl');
+	(my $api = $prefs->get('apiUrl') || '') =~ s{/+$}{};
 	return _apodHtml($date, $cb) unless $api;
 
-	my $url = $api . ($api =~ /\?/ ? '&' : '?') . 'api_key=' . uri_escape_utf8($prefs->get('apiKey') || 'DEMO_KEY');
-	$url .= "&date=$date" if $date;
+	my $url = $api;
+	if ($date) {
+		my ($y, $m, $d) = split /-/, $date;
+		$url .= sprintf('/%02d%02d%02d', $y % 100, $m, $d);
+	}
+	else {
+		$url .= ($url =~ /\?/ ? '&' : '?') . 'per_page=1';
+	}
 
 	_get($url, sub {
 		my $d = eval { $json->decode(shift) };
-		if (ref $d eq 'HASH' && $d->{date}) {
-			return $cb->(undef) unless ($d->{media_type} || '') eq 'image' && $d->{url};
+		$d = $d->[0] if ref $d eq 'ARRAY';
+		if (ref $d eq 'HASH' && $d->{date} && (!$date || $d->{date} eq $date)) {
+			my $img = $d->{hdurl} || '';
+			return $cb->(undef) unless ($d->{media_type} || '') eq 'image' && $img =~ m{^https?://};
+			$img =~ s{\?.*$}{?w=1600&h=1600&fit=clip} if $img =~ m{/dynamicimage/};
+			(my $expl = _text($d->{explanation} // '')) =~ s/^Explanation:\s*//;
 			return $cb->({
 				date        => $d->{date},
-				title       => $d->{title} // '',
-				explanation => $d->{explanation} // '',
-				url         => $d->{url},
+				title       => _text($d->{title} // ''),
+				explanation => $expl,
+				url         => $img,
 			});
 		}
 		$log->warn('APOD API: unexpected response, using website');

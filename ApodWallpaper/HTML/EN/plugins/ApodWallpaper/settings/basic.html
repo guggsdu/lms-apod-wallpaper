@@ -17,10 +17,6 @@
 		<input type="text" class="stdedit" name="pref_apiUrl" id="apiUrl" value="[% prefs.pref_apiUrl | html %]" size="50">
 	[% END %]
 
-	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_APIKEY" desc="PLUGIN_APODWALLPAPER_APIKEY_DESC" %]
-		<input type="text" class="stdedit" name="pref_apiKey" id="apiKey" value="[% prefs.pref_apiKey | html %]" size="50">
-	[% END %]
-
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_FALLBACK" desc="PLUGIN_APODWALLPAPER_FALLBACK_DESC" %]
 		<input type="checkbox" name="pref_htmlFallback" id="htmlFallback" value="1" [% IF prefs.pref_htmlFallback %]checked[% END %]>
 		<label for="htmlFallback">[% "PLUGIN_APODWALLPAPER_FALLBACK_LABEL" | string %]</label>

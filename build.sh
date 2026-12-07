@@ -21,10 +21,18 @@ else
 	BASE_URL=https://github.com/$SLUG/releases/download/v$VERSION
 fi
 
-python3 - "$APPLET_VERSION" "$VERSION" "$BASE_URL" <<'EOF'
+# File timestamps in the ZIPs: time of the last commit touching the sources.
+# Reproducible, but changes with every release - LMS only recompiles its
+# template and string caches when a file's modification time changes.
+STAMP=$(git log -1 --format=%ct -- ApodWallpaper applet APPLET_VERSION 2>/dev/null || true)
+[ -n "$STAMP" ] || STAMP=$(date +%s)
+
+python3 - "$APPLET_VERSION" "$VERSION" "$BASE_URL" "$STAMP" <<'EOF'
 import hashlib, os, sys, zipfile
 
+import time
 applet_version, version, base_url = sys.argv[1:4]
+stamp = time.gmtime(int(sys.argv[4]))[:6]
 
 def pack(src, dst, skip=()):
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
@@ -35,7 +43,7 @@ def pack(src, dst, skip=()):
                 rel = os.path.relpath(path, src)
                 if any(rel.startswith(s) for s in skip):
                     continue
-                info = zipfile.ZipInfo(rel, date_time=(2026, 1, 1, 0, 0, 0))
+                info = zipfile.ZipInfo(rel, date_time=stamp)
                 info.external_attr = 0o644 << 16
                 info.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(info, open(path, "rb").read())

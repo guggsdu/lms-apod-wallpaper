@@ -58,7 +58,8 @@ $prefs->init({
 	apiUrl          => 'https://api.nasa.gov/planetary/apod',
 	apiKey          => 'DEMO_KEY',
 	htmlFallback    => 1,
-	language        => sub { _defaultLanguage() },
+	# 0.1.x (pref "llm" exists) only produced German captions
+	language        => sub { defined $prefs->get('llm') ? 'de' : _defaultLanguage() },
 	# 0.1.x had a single on/off switch "llm" for Ollama
 	translator      => sub { (defined $prefs->get('llm') && !$prefs->get('llm')) ? 'none' : 'ollama' },
 	ollamaUrl       => 'http://localhost:11434',

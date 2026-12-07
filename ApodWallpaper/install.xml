@@ -2,7 +2,7 @@
 <extension>
 	<name>PLUGIN_APODWALLPAPER</name>
 	<module>Plugins::ApodWallpaper::Plugin</module>
-	<version>0.2.1</version>
+	<version>0.2.2</version>
 	<description>PLUGIN_APODWALLPAPER_DESC</description>
 	<creator>sysad</creator>
 	<category>tools</category>

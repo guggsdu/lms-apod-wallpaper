@@ -36,9 +36,9 @@
 
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_TRANSLATOR" desc="PLUGIN_APODWALLPAPER_TRANSLATOR_DESC" %]
 		<select class="stdedit" name="pref_translator" id="translator">
-			[% FOREACH t IN ['none', 'ollama', 'gemini'] %][% label = "PLUGIN_APODWALLPAPER_TRANSLATOR_" _ t.upper %]
-				<option value="[% t %]" [% IF prefs.pref_translator == t %]selected[% END %]>[% label | string %]</option>
-			[% END %]
+			<option value="none" [% IF prefs.pref_translator == 'none' %]selected[% END %]>[% "PLUGIN_APODWALLPAPER_TRANSLATOR_NONE" | string %]</option>
+			<option value="ollama" [% IF prefs.pref_translator == 'ollama' %]selected[% END %]>[% "PLUGIN_APODWALLPAPER_TRANSLATOR_OLLAMA" | string %]</option>
+			<option value="gemini" [% IF prefs.pref_translator == 'gemini' %]selected[% END %]>[% "PLUGIN_APODWALLPAPER_TRANSLATOR_GEMINI" | string %]</option>
 		</select>
 		<br><input type="submit" class="stdclick" name="testLlm" value="[% "PLUGIN_APODWALLPAPER_TEST" | string %]">
 		[% IF llmTest %]&nbsp;[% llmTest | html %][% END %]

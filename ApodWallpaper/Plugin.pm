@@ -467,12 +467,26 @@ sub _ollama {
 	)->post("$url/api/generate", 'Content-Type' => 'application/json', $body);
 }
 
-use constant GEMINI => 'https://generativelanguage.googleapis.com/v1beta';
+use constant GEMINI          => 'https://generativelanguage.googleapis.com/v1beta';
+use constant GEMINI_FALLBACK => 'gemini-flash-lite-latest';
 
 sub _gemini {
-	my ($prompt, $ok, $err) = @_;
+	my ($prompt, $ok, $err, $model) = @_;
 	my $key = $prefs->get('geminiKey') or return $err->('no Gemini API key');
-	(my $model = $prefs->get('geminiModel') || 'gemini-flash-latest') =~ s{^models/}{};
+	$model ||= $prefs->get('geminiModel') || 'gemini-flash-latest';
+	$model =~ s{^models/}{};
+
+	# Overloaded (503), rate limited (429) or server error: try the smaller
+	# model once - it usually has capacity when the default one has not.
+	my $orig = $err;
+	$err = sub {
+		my $e = shift;
+		if ($e =~ /^(?:429|5\d\d)\b|demand|overload|unavailable|quota/i && $model ne GEMINI_FALLBACK) {
+			$log->warn("gemini $model: $e - retrying with " . GEMINI_FALLBACK);
+			return _gemini($prompt, $ok, $orig, GEMINI_FALLBACK);
+		}
+		$orig->($e =~ /^503\b/ ? "$e (Google: model overloaded, try again later)" : $e);
+	};
 	my $body = $json->encode({
 		contents         => [ { parts => [ { text => $prompt } ] } ],
 		generationConfig => { temperature => 0, responseMimeType => 'application/json' },
@@ -514,12 +528,22 @@ sub _retranslateSoon {
 	Slim::Utils::Timers::setTimer(undef, time() + 2, \&_retranslate);
 }
 
+# Translation failed (service down or overloaded): retry every 30 minutes,
+# at most 6 times; meanwhile the English title is shown.
+my $retries = 0;
+sub _retranslateLater {
+	$retries = shift // $retries + 1;
+	Slim::Utils::Timers::killTimers(undef, \&_retranslate);
+	Slim::Utils::Timers::setTimer(undef, time() + 1800, \&_retranslate) if $retries < 6;
+}
+
 sub _retranslate {
 	my $cur = current() or return;
-	return if $busy;
+	return _retranslateLater($retries) if $busy;
 	translate($cur->{title}, sub {
 		my ($cap, $err) = @_;
-		return if $err;
+		return _retranslateLater() if $err;
+		$retries = 0;
 		my $state = _state();
 		return unless @$state && $state->[0]->{date} eq $cur->{date};
 		$state->[0]->{caption} = $cap;
@@ -568,7 +592,9 @@ sub _process {
 	main::INFOLOG && $log->info("Loading $entry->{date} '$entry->{title}' from $entry->{url}");
 
 	translate($entry->{title}, sub {
-		$entry->{caption} = shift;
+		my ($cap, $err) = @_;
+		$entry->{caption} = $cap;
+		_retranslateLater(0) if $err;
 
 		_get($entry->{url}, sub {
 			my $data = shift;

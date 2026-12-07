@@ -65,3 +65,7 @@ public picture titles) to improve its services.
    updates `repo.xml`.
 3. Commit and push `repo.xml`, then create the GitHub release `v<version>`
    with the ZIP from `dist/` attached.
+
+## License
+
+MIT – see [LICENSE](LICENSE). Copyright (c) 2026 guggsdu.

@@ -1,5 +1,8 @@
 package Plugins::ApodWallpaper::Plugin;
 
+# Copyright (c) 2026 guggsdu
+# SPDX-License-Identifier: MIT
+
 # NASA Astronomy Picture of the Day as clock wallpaper on
 # Squeezebox Touch, Radio and Controller.
 #

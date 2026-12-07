@@ -1,5 +1,8 @@
 package Plugins::ApodWallpaper::Settings;
 
+# Copyright (c) 2026 guggsdu
+# SPDX-License-Identifier: MIT
+
 use strict;
 use utf8;
 use base qw(Slim::Web::Settings);

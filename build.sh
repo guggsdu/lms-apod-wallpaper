@@ -55,6 +55,11 @@ open("ApodWallpaper/applet/version.txt", "w").write(applet_version + "\n")
 os.makedirs("dist", exist_ok=True)
 plugin_zip = f"dist/ApodWallpaper-{version}.zip"
 pack("ApodWallpaper", plugin_zip)
+with zipfile.ZipFile(plugin_zip, "a", zipfile.ZIP_DEFLATED) as z:
+    info = zipfile.ZipInfo("LICENSE", date_time=stamp)
+    info.external_attr = 0o644 << 16
+    info.compress_type = zipfile.ZIP_DEFLATED
+    z.writestr(info, open("LICENSE", "rb").read())
 sha = hashlib.sha1(open(plugin_zip, "rb").read()).hexdigest()
 
 open("repo.xml", "w").write(f"""<?xml version="1.0"?>

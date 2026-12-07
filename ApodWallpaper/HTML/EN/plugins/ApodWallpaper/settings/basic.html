@@ -44,6 +44,7 @@
 		[% IF llmTest %]&nbsp;[% llmTest | html %][% END %]
 	[% END %]
 
+	<div id="apodOllama" class="apodTranslator">
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_OLLAMA_URL" desc="PLUGIN_APODWALLPAPER_OLLAMA_URL_DESC" %]
 		<input type="text" class="stdedit" name="pref_ollamaUrl" id="ollamaUrl" value="[% prefs.pref_ollamaUrl | html %]" size="50">
 	[% END %]
@@ -56,6 +57,9 @@
 		[% IF ollamaModels.size %]<br>[% "PLUGIN_APODWALLPAPER_MODELS_FOUND" | string %] [% ollamaModels.join(', ') | html %][% END %]
 	[% END %]
 
+	</div>
+
+	<div id="apodGemini" class="apodTranslator">
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_GEMINI_KEY" desc="PLUGIN_APODWALLPAPER_GEMINI_KEY_DESC" %]
 		<input type="password" class="stdedit" name="pref_geminiKey" id="geminiKey" value="[% prefs.pref_geminiKey | html %]" size="50" autocomplete="off">
 	[% END %]
@@ -67,6 +71,31 @@
 		</datalist>
 		[% IF geminiModels.size %]<br>[% "PLUGIN_APODWALLPAPER_MODELS_FOUND" | string %] [% geminiModels.join(', ') | html %][% END %]
 	[% END %]
+
+	</div>
+
+	<script type="text/javascript">
+	// Grey out the settings of the translation services that are not selected.
+	// Fields stay read-only instead of disabled, so they are still saved.
+	(function () {
+		var select = document.getElementById('translator');
+		function update() {
+			var groups = { ollama: 'apodOllama', gemini: 'apodGemini' };
+			for (var t in groups) {
+				var box = document.getElementById(groups[t]);
+				var active = select.value === t;
+				box.style.opacity = active ? '' : '0.4';
+				var inputs = box.getElementsByTagName('input');
+				for (var i = 0; i < inputs.length; i++) {
+					inputs[i].readOnly = !active;
+					inputs[i].tabIndex = active ? 0 : -1;
+				}
+			}
+		}
+		select.onchange = update;
+		update();
+	})();
+	</script>
 
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_DEVICES" desc="PLUGIN_APODWALLPAPER_DEVICES_DESC" %]
 		[% IF devices.size %]

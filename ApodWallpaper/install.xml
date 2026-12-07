@@ -2,9 +2,9 @@
 <extension>
 	<name>PLUGIN_APODWALLPAPER</name>
 	<module>Plugins::ApodWallpaper::Plugin</module>
-	<version>0.2.2</version>
+	<version>0.2.3</version>
 	<description>PLUGIN_APODWALLPAPER_DESC</description>
-	<creator>sysad</creator>
+	<creator>guggsdu</creator>
 	<category>tools</category>
 	<defaultState>enabled</defaultState>
 	<optionsURL>plugins/ApodWallpaper/settings/basic.html</optionsURL>

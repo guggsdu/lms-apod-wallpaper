@@ -4,15 +4,15 @@
 		<title lang="EN">ApodWallpaper repository</title>
 	</details>
 	<plugins>
-		<plugin name="ApodWallpaper" version="0.2.0" minTarget="8.0" maxTarget="*">
+		<plugin name="ApodWallpaper" version="0.2.1" minTarget="8.0" maxTarget="*">
 			<title lang="EN">NASA wallpaper (APOD)</title>
 			<title lang="DE">NASA-Hintergrund (APOD)</title>
 			<desc lang="EN">NASA Astronomy Picture of the Day as clock wallpaper on Squeezebox Touch and Radio, with an optional caption translated into your language (Ollama or Google Gemini).</desc>
 			<desc lang="DE">NASA-Bild des Tages als Hintergrund der Uhr auf Squeezebox Touch und Radio, optional mit Bildunterschrift in deiner Sprache (übersetzt mit Ollama oder Google Gemini).</desc>
 			<creator>ApodWallpaper</creator>
 			<category>tools</category>
-			<url>https://github.com/guggsdu/lms-apod-wallpaper/releases/download/v0.2.0/ApodWallpaper-0.2.0.zip</url>
-			<sha>84bc979a86aff6a053bd2de1e163b5a083adcb71</sha>
+			<url>https://github.com/guggsdu/lms-apod-wallpaper/releases/download/v0.2.1/ApodWallpaper-0.2.1.zip</url>
+			<sha>394771a041d1d298bd5e57417b4c0eb270b6ec8b</sha>
 		</plugin>
 	</plugins>
 </extensions>

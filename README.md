@@ -16,7 +16,7 @@ translated into your language for the caption, either by a local language model
 
 1. In Lyrion go to *Settings → Plugins* and add this URL under additional
    repositories at the bottom of the page:
-   `https://raw.githubusercontent.com/<owner>/lms-apod-wallpaper/main/repo.xml`
+   `https://raw.githubusercontent.com/guggsdu/lms-apod-wallpaper/main/repo.xml`
 2. Tick "NASA wallpaper (APOD)", save and restart Lyrion.
 3. On each Squeezebox: *Settings → Advanced → Applet Installer →
    NASA wallpaper (APOD)* and install it. The device restarts afterwards.

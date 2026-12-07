@@ -198,6 +198,14 @@ PLUGIN_APODWALLPAPER_GEMINI_KEY_DESC
 	EN	Free key from https://aistudio.google.com/apikey. On the free tier Google may use the submitted texts (here only the public picture titles) to improve its services.
 	DE	Kostenloser Key von https://aistudio.google.com/apikey. In der kostenlosen Stufe darf Google die gesendeten Texte (hier nur die öffentlichen Bildtitel) zur Verbesserung seiner Dienste nutzen.
 
+PLUGIN_APODWALLPAPER_GEMINI_KEY_STORED
+	EN	Key …%s stored – leave empty to keep it, "-" deletes it
+	DE	Key …%s gespeichert – leer lassen zum Behalten, „-“ löscht ihn
+
+PLUGIN_APODWALLPAPER_GEMINI_KEY_NONE
+	EN	No key stored – paste your key here
+	DE	Kein Key gespeichert – hier einfügen
+
 PLUGIN_APODWALLPAPER_GEMINI_MODEL
 	EN	Gemini model
 	DE	Gemini-Modell

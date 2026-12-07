@@ -61,7 +61,10 @@
 
 	<div id="apodGemini" class="apodTranslator">
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_GEMINI_KEY" desc="PLUGIN_APODWALLPAPER_GEMINI_KEY_DESC" %]
-		<input type="password" class="stdedit" name="pref_geminiKey" id="geminiKey" value="[% prefs.pref_geminiKey | html %]" size="50" autocomplete="off">
+		[%# The stored key is never sent to the browser (and a text field avoids Safari's "save password" prompt). %]
+		<input type="text" class="stdedit" name="pref_geminiKey" id="geminiKey" value="" size="50"
+			autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
+			placeholder="[% IF geminiKeyHint %][% "PLUGIN_APODWALLPAPER_GEMINI_KEY_STORED" | string(geminiKeyHint) | html %][% ELSE %][% "PLUGIN_APODWALLPAPER_GEMINI_KEY_NONE" | string | html %][% END %]">
 	[% END %]
 
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_GEMINI_MODEL" desc="PLUGIN_APODWALLPAPER_GEMINI_MODEL_DESC" %]

@@ -49,6 +49,12 @@ sub handler {
 		my @disabled = grep { !$shown{ lc $_ } } @{ $prefs->get('disabledPlayers') || [] };
 		push @disabled, map { $_->{id} } grep { !$params->{ 'player_' . $_->{id} } } @devices;
 		$prefs->set('disabledPlayers', \@disabled);
+
+		# The page never contains the Gemini key. Empty field: keep the stored
+		# key, "-": delete it, anything else: new key.
+		my $key = $params->{pref_geminiKey} // '';
+		$key =~ s/^\s+|\s+$//g;
+		$params->{pref_geminiKey} = $key eq '' ? $prefs->get('geminiKey') : $key eq '-' ? '' : $key;
 	}
 
 	if ($params->{fetchNow}) {
@@ -69,6 +75,8 @@ sub handler {
 	$params->{ollamaModels} = $plugin->models('ollama');
 	$params->{geminiModels} = $plugin->models('gemini');
 	$params->{llmTest}      = $plugin->llmTest;
+	my $key = $params->{saveSettings} ? $params->{pref_geminiKey} : $prefs->get('geminiKey');
+	$params->{geminiKeyHint} = $key ? substr($key, -4) : '';
 	$params->{brightnessOptions} = [ map { $_ * 10 } 3 .. 10 ];
 	$params->{infoTimeOptions}   = [ 5, 10, 20, 30, 60 ];
 

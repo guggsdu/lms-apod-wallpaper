@@ -3,8 +3,8 @@ PLUGIN_APODWALLPAPER
 	DE	NASA-Hintergrund (APOD)
 
 PLUGIN_APODWALLPAPER_DESC
-	EN	Shows NASA's Astronomy Picture of the Day as clock wallpaper on Squeezebox Touch and Radio, optionally with a caption translated by a local language model.
-	DE	Zeigt das NASA-Bild des Tages (APOD) als Hintergrund der Uhr auf Squeezebox Touch und Radio, optional mit einer von einem lokalen Sprachmodell übersetzten Bildunterschrift.
+	EN	Shows NASA's Astronomy Picture of the Day as clock wallpaper on Squeezebox Touch and Radio, with an optional caption translated into your language.
+	DE	Zeigt das NASA-Bild des Tages (APOD) als Hintergrund der Uhr auf Squeezebox Touch und Radio, optional mit einer in deine Sprache übersetzten Bildunterschrift.
 
 PLUGIN_APODWALLPAPER_APPLET_DESC
 	EN	NASA picture of the day behind the clock. Needs the Lyrion plugin of the same name. Tap the screen (Touch) or press the knob (Radio) to show the caption.
@@ -82,18 +82,6 @@ PLUGIN_APODWALLPAPER_FALLBACK_LABEL
 	EN	Use APOD website if the API fails
 	DE	APOD-Webseite verwenden, wenn die Schnittstelle ausfällt
 
-PLUGIN_APODWALLPAPER_LLM
-	EN	Local language model
-	DE	Lokales Sprachmodell
-
-PLUGIN_APODWALLPAPER_LLM_DESC
-	EN	Translates the picture title into German with Ollama. Without it, the English title is shown.
-	DE	Übersetzt den Bildtitel mit Ollama ins Deutsche. Ohne bleibt der englische Titel.
-
-PLUGIN_APODWALLPAPER_LLM_LABEL
-	EN	Translate caption
-	DE	Bildunterschrift übersetzen
-
 PLUGIN_APODWALLPAPER_OLLAMA_URL
 	EN	Ollama address
 	DE	Ollama-Adresse
@@ -103,8 +91,8 @@ PLUGIN_APODWALLPAPER_OLLAMA_URL_DESC
 	DE	Adresse des Ollama-Servers, vom Lyrion-Server aus gesehen.
 
 PLUGIN_APODWALLPAPER_MODEL
-	EN	Model
-	DE	Modell
+	EN	Ollama model
+	DE	Ollama-Modell
 
 PLUGIN_APODWALLPAPER_MODEL_DESC
 	EN	Ollama model used for the translation. Choose from the list or enter a name.
@@ -115,8 +103,8 @@ PLUGIN_APODWALLPAPER_MODELS_FOUND
 	DE	Installierte Modelle:
 
 PLUGIN_APODWALLPAPER_TEST
-	EN	Test connection
-	DE	Verbindung testen
+	EN	Test translation
+	DE	Übersetzung testen
 
 PLUGIN_APODWALLPAPER_TEST_STARTED
 	EN	Test started. Reload this page in a few seconds.
@@ -131,8 +119,8 @@ PLUGIN_APODWALLPAPER_TEST_ERROR
 	DE	Fehler:
 
 PLUGIN_APODWALLPAPER_TEST_OFF
-	EN	Language model is switched off.
-	DE	Sprachmodell ist ausgeschaltet.
+	EN	Translation is switched off (no service or language English).
+	DE	Übersetzung ist ausgeschaltet (kein Dienst oder Sprache Englisch).
 
 PLUGIN_APODWALLPAPER_DEVICES
 	EN	Devices
@@ -173,4 +161,48 @@ PLUGIN_APODWALLPAPER_INFOTIME_DESC
 PLUGIN_APODWALLPAPER_DEFAULT
 	EN	default
 	DE	Standard
+
+PLUGIN_APODWALLPAPER_LANGUAGE
+	EN	Caption language
+	DE	Sprache der Bildunterschrift
+
+PLUGIN_APODWALLPAPER_LANGUAGE_DESC
+	EN	Language of the caption on the devices. With "English" NASA's original title is shown and nothing is translated.
+	DE	Sprache der Bildunterschrift auf den Geräten. Bei „English“ wird der Originaltitel der NASA gezeigt und nichts übersetzt.
+
+PLUGIN_APODWALLPAPER_TRANSLATOR
+	EN	Translation service
+	DE	Übersetzung durch
+
+PLUGIN_APODWALLPAPER_TRANSLATOR_DESC
+	EN	Service that translates the picture title. Ollama runs locally; Google Gemini needs a free API key. Without translation the English title is shown. Changing language or service re-translates the current caption.
+	DE	Dienst, der den Bildtitel übersetzt. Ollama läuft lokal, Google Gemini braucht einen kostenlosen API-Key. Ohne Übersetzung wird der englische Titel gezeigt. Ein Wechsel von Sprache oder Dienst übersetzt die aktuelle Bildunterschrift neu.
+
+PLUGIN_APODWALLPAPER_TRANSLATOR_NONE
+	EN	No translation
+	DE	Keine Übersetzung
+
+PLUGIN_APODWALLPAPER_TRANSLATOR_OLLAMA
+	EN	Ollama (local language model)
+	DE	Ollama (lokales Sprachmodell)
+
+PLUGIN_APODWALLPAPER_TRANSLATOR_GEMINI
+	EN	Google Gemini
+	DE	Google Gemini
+
+PLUGIN_APODWALLPAPER_GEMINI_KEY
+	EN	Gemini API key
+	DE	Gemini-API-Key
+
+PLUGIN_APODWALLPAPER_GEMINI_KEY_DESC
+	EN	Free key from https://aistudio.google.com/apikey. On the free tier Google may use the submitted texts (here only the public picture titles) to improve its services.
+	DE	Kostenloser Key von https://aistudio.google.com/apikey. In der kostenlosen Stufe darf Google die gesendeten Texte (hier nur die öffentlichen Bildtitel) zur Verbesserung seiner Dienste nutzen.
+
+PLUGIN_APODWALLPAPER_GEMINI_MODEL
+	EN	Gemini model
+	DE	Gemini-Modell
+
+PLUGIN_APODWALLPAPER_GEMINI_MODEL_DESC
+	EN	Gemini model used for the translation. "gemini-flash-latest" always points to the current Flash model. After saving a key, the available models are listed.
+	DE	Gemini-Modell für die Übersetzung. „gemini-flash-latest“ zeigt immer auf das aktuelle Flash-Modell. Nach dem Speichern eines Keys werden die verfügbaren Modelle angezeigt.
 

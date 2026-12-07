@@ -58,8 +58,8 @@ open("repo.xml", "w").write(f"""<?xml version="1.0"?>
 		<plugin name="ApodWallpaper" version="{version}" minTarget="8.0" maxTarget="*">
 			<title lang="EN">NASA wallpaper (APOD)</title>
 			<title lang="DE">NASA-Hintergrund (APOD)</title>
-			<desc lang="EN">NASA Astronomy Picture of the Day as clock wallpaper on Squeezebox Touch and Radio, with optional caption translated by a local language model (Ollama).</desc>
-			<desc lang="DE">NASA-Bild des Tages als Hintergrund der Uhr auf Squeezebox Touch und Radio, optional mit Bildunterschrift, übersetzt von einem lokalen Sprachmodell (Ollama).</desc>
+			<desc lang="EN">NASA Astronomy Picture of the Day as clock wallpaper on Squeezebox Touch and Radio, with an optional caption translated into your language (Ollama or Google Gemini).</desc>
+			<desc lang="DE">NASA-Bild des Tages als Hintergrund der Uhr auf Squeezebox Touch und Radio, optional mit Bildunterschrift in deiner Sprache (übersetzt mit Ollama oder Google Gemini).</desc>
 			<creator>ApodWallpaper</creator>
 			<category>tools</category>
 			<url>{base_url}/ApodWallpaper-{version}.zip</url>

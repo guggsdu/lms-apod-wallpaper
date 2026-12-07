@@ -2,8 +2,9 @@
 
 A Lyrion Music Server plugin with a SqueezePlay applet that shows NASA's
 *Astronomy Picture of the Day* (APOD) as the background of the clock on the
-Squeezebox Touch and Squeezebox Radio. Optionally, a local language model
-(Ollama) translates the picture title into German for the caption.
+Squeezebox Touch and Squeezebox Radio. Optionally, the picture title is
+translated into your language for the caption, either by a local language model
+(Ollama) or by Google Gemini.
 
 - Tap the screen (Touch) or press the knob (Radio) to show the caption without
   closing the clock. A second press behaves as usual (opens the menu; if the
@@ -31,18 +32,24 @@ plugin settings, the applet restores the previous values.
 | Picture source (APOD address) | `https://api.nasa.gov/planetary/apod` |
 | API key | `DEMO_KEY` (get your own free key at https://api.nasa.gov) |
 | Website fallback if the API does not answer | on |
-| Local language model for the caption | on (`http://localhost:11434`, `qwen2.5:7b`) |
+| Caption language | language of the Lyrion server; "English" keeps NASA's original title |
+| Translation service | Ollama; alternatively Google Gemini or none |
+| Ollama address / model | `http://localhost:11434`, `qwen2.5:7b` |
+| Gemini API key / model | empty (free key: https://aistudio.google.com/apikey), `gemini-flash-latest` |
 | Devices showing the wallpaper | all Touch/Radio |
 | Fetch times (up to 4) | 06:15, 18:15 |
 | Wallpaper brightness | 70 % |
 | Caption display time | 20 s |
 
-Without the language model the original English title is used as caption.
+Without translation, or if the service fails, the original English title is
+used as caption. Changing the language or the service re-translates the current
+caption. On Gemini's free tier Google may use the submitted texts (only the
+public picture titles) to improve its services.
 
 ## How it works
 
 - `ApodWallpaper/` – the plugin (Perl). Fetches the picture (API, otherwise
-  the APOD website), translates the title, scales the picture per device type
+  the APOD website), translates the title (Ollama or Gemini), scales the picture per device type
   with `Image::Scale` and serves `info.txt`, the pictures, the overview page and
   the applet ZIP under `/apodwallpaper/`. It offers the applet to the devices'
   Applet Installer.

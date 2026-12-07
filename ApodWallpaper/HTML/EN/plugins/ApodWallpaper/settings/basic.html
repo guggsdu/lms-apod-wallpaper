@@ -26,9 +26,22 @@
 		<label for="htmlFallback">[% "PLUGIN_APODWALLPAPER_FALLBACK_LABEL" | string %]</label>
 	[% END %]
 
-	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_LLM" desc="PLUGIN_APODWALLPAPER_LLM_DESC" %]
-		<input type="checkbox" name="pref_llm" id="llm" value="1" [% IF prefs.pref_llm %]checked[% END %]>
-		<label for="llm">[% "PLUGIN_APODWALLPAPER_LLM_LABEL" | string %]</label>
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_LANGUAGE" desc="PLUGIN_APODWALLPAPER_LANGUAGE_DESC" %]
+		<select class="stdedit" name="pref_language" id="language">
+			[% FOREACH l IN languages %]
+				<option value="[% l.code %]" [% IF prefs.pref_language == l.code %]selected[% END %]>[% l.name | html %]</option>
+			[% END %]
+		</select>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_TRANSLATOR" desc="PLUGIN_APODWALLPAPER_TRANSLATOR_DESC" %]
+		<select class="stdedit" name="pref_translator" id="translator">
+			[% FOREACH t IN ['none', 'ollama', 'gemini'] %][% label = "PLUGIN_APODWALLPAPER_TRANSLATOR_" _ t.upper %]
+				<option value="[% t %]" [% IF prefs.pref_translator == t %]selected[% END %]>[% label | string %]</option>
+			[% END %]
+		</select>
+		<br><input type="submit" class="stdclick" name="testLlm" value="[% "PLUGIN_APODWALLPAPER_TEST" | string %]">
+		[% IF llmTest %]&nbsp;[% llmTest | html %][% END %]
 	[% END %]
 
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_OLLAMA_URL" desc="PLUGIN_APODWALLPAPER_OLLAMA_URL_DESC" %]
@@ -36,13 +49,23 @@
 	[% END %]
 
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_MODEL" desc="PLUGIN_APODWALLPAPER_MODEL_DESC" %]
-		<input type="text" class="stdedit" name="pref_ollamaModel" id="ollamaModel" list="apodModels" value="[% prefs.pref_ollamaModel | html %]" size="30">
-		<datalist id="apodModels">
-			[% FOREACH m IN models %]<option value="[% m | html %]">[% END %]
+		<input type="text" class="stdedit" name="pref_ollamaModel" id="ollamaModel" list="apodOllamaModels" value="[% prefs.pref_ollamaModel | html %]" size="30">
+		<datalist id="apodOllamaModels">
+			[% FOREACH m IN ollamaModels %]<option value="[% m | html %]">[% END %]
 		</datalist>
-		[% IF models.size %]<br>[% "PLUGIN_APODWALLPAPER_MODELS_FOUND" | string %] [% models.join(', ') | html %][% END %]
-		<br><input type="submit" class="stdclick" name="testLlm" value="[% "PLUGIN_APODWALLPAPER_TEST" | string %]">
-		[% IF llmTest %]&nbsp;[% llmTest | html %][% END %]
+		[% IF ollamaModels.size %]<br>[% "PLUGIN_APODWALLPAPER_MODELS_FOUND" | string %] [% ollamaModels.join(', ') | html %][% END %]
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_GEMINI_KEY" desc="PLUGIN_APODWALLPAPER_GEMINI_KEY_DESC" %]
+		<input type="password" class="stdedit" name="pref_geminiKey" id="geminiKey" value="[% prefs.pref_geminiKey | html %]" size="50" autocomplete="off">
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_GEMINI_MODEL" desc="PLUGIN_APODWALLPAPER_GEMINI_MODEL_DESC" %]
+		<input type="text" class="stdedit" name="pref_geminiModel" id="geminiModel" list="apodGeminiModels" value="[% prefs.pref_geminiModel | html %]" size="30">
+		<datalist id="apodGeminiModels">
+			[% FOREACH m IN geminiModels %]<option value="[% m | html %]">[% END %]
+		</datalist>
+		[% IF geminiModels.size %]<br>[% "PLUGIN_APODWALLPAPER_MODELS_FOUND" | string %] [% geminiModels.join(', ') | html %][% END %]
 	[% END %]
 
 	[% WRAPPER setting title="PLUGIN_APODWALLPAPER_DEVICES" desc="PLUGIN_APODWALLPAPER_DEVICES_DESC" %]

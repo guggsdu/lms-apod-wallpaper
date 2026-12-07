@@ -5,9 +5,11 @@ use utf8;
 use base qw(Slim::Web::Settings);
 
 use POSIX qw(strftime);
+use Time::HiRes;
 
 use Slim::Utils::Prefs;
 use Slim::Utils::Strings qw(string);
+use Slim::Utils::Timers;
 
 my $prefs = preferences('plugin.apodwallpaper');
 
@@ -16,8 +18,14 @@ sub name { 'PLUGIN_APODWALLPAPER' }
 sub page { 'plugins/ApodWallpaper/settings/basic.html' }
 
 sub prefs {
-	return ($prefs, qw(apiUrl apiKey htmlFallback llm ollamaUrl ollamaModel
-		time1 time2 time3 time4 brightness infoTime));
+	return ($prefs, qw(apiUrl apiKey htmlFallback language translator ollamaUrl ollamaModel
+		geminiKey geminiModel time1 time2 time3 time4 brightness infoTime));
+}
+
+# run after the current request, i.e. after SUPER::handler has saved the settings
+sub _later {
+	my $sub = shift;
+	Slim::Utils::Timers::setTimer(undef, Time::HiRes::time() + 0.1, $sub);
 }
 
 sub handler {
@@ -32,7 +40,6 @@ sub handler {
 	if ($params->{saveSettings}) {
 		# browsers do not send unchecked checkboxes
 		$params->{pref_htmlFallback} ||= 0;
-		$params->{pref_llm}          ||= 0;
 
 		# devices: set the listed ones from their checkbox, keep disconnected ones as they are
 		my %shown = map { lc($_->{id}) => 1 } @devices;
@@ -42,21 +49,23 @@ sub handler {
 	}
 
 	if ($params->{fetchNow}) {
-		$plugin->can('run')->();
+		_later(sub { $plugin->can('run')->() });
 		$params->{warning} = string('PLUGIN_APODWALLPAPER_FETCH_STARTED');
 	}
 
 	if ($params->{testLlm}) {
-		$plugin->can('testLlm')->();
+		_later(sub { $plugin->can('testLlm')->() });
 		$params->{warning} = string('PLUGIN_APODWALLPAPER_TEST_STARTED');
 	}
 
 	# values for the page (SUPER::handler saves the remaining settings and
 	# then renders the page)
 	$_->{enabled} = $plugin->can('isEnabled')->($_->{id}) for @devices;
-	$params->{devices}   = \@devices;
-	$params->{models}    = $plugin->models;
-	$params->{llmTest}   = $plugin->llmTest;
+	$params->{devices}      = \@devices;
+	$params->{languages}    = $plugin->languages;
+	$params->{ollamaModels} = $plugin->models('ollama');
+	$params->{geminiModels} = $plugin->models('gemini');
+	$params->{llmTest}      = $plugin->llmTest;
 	$params->{brightnessOptions} = [ map { $_ * 10 } 3 .. 10 ];
 	$params->{infoTimeOptions}   = [ 5, 10, 20, 30, 60 ];
 
@@ -73,7 +82,7 @@ sub handler {
 	}
 
 	# refresh the model list for the next visit
-	$plugin->can('refreshModels')->();
+	_later(sub { $plugin->can('refreshModels')->() });
 
 	return $class->SUPER::handler($client, $params, $callback, @args);
 }

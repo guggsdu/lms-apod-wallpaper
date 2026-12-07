@@ -58,9 +58,13 @@ $prefs->init({
 	apiUrl          => 'https://api.nasa.gov/planetary/apod',
 	apiKey          => 'DEMO_KEY',
 	htmlFallback    => 1,
-	llm             => 1,
+	language        => sub { _defaultLanguage() },
+	# 0.1.x had a single on/off switch "llm" for Ollama
+	translator      => sub { (defined $prefs->get('llm') && !$prefs->get('llm')) ? 'none' : 'ollama' },
 	ollamaUrl       => 'http://localhost:11434',
 	ollamaModel     => 'qwen2.5:7b',
+	geminiKey       => '',
+	geminiModel     => 'gemini-flash-latest',
 	disabledPlayers => [],
 	time1           => '06:15',
 	time2           => '18:15',
@@ -75,13 +79,44 @@ $prefs->setValidate({ validator => sub { $_[1] eq '' || $_[1] =~ /^([01]?\d|2[0-
 $prefs->setValidate({ validator => 'intlimit', low => 30, high => 100 }, 'brightness');
 $prefs->setValidate({ validator => 'intlimit', low => 3,  high => 120 }, 'infoTime');
 $prefs->setChange(sub { schedule() }, qw(time1 time2 time3 time4));
+$prefs->setChange(sub { _retranslateSoon() }, qw(language translator ollamaModel geminiModel));
 
 my $json = JSON::XS->new->utf8->canonical;
 
 my $busy;
 my %status = (msg => '', time => 0);   # last fetch (for the settings page)
-my @models;                            # known Ollama models
+my %models = (ollama => [], gemini => []);   # models offered in the settings
 my $llmTest = '';                      # result of "Test connection"
+
+# Caption languages: code => [ name used in the prompt, name shown in the settings ]
+# "en" means: keep NASA's original English title.
+my %LANGUAGES = (
+	en => [ 'English',    'English (original title)' ],
+	cs => [ 'Czech',      'Čeština' ],
+	da => [ 'Danish',     'Dansk' ],
+	de => [ 'German',     'Deutsch' ],
+	es => [ 'Spanish',    'Español' ],
+	fi => [ 'Finnish',    'Suomi' ],
+	fr => [ 'French',     'Français' ],
+	hu => [ 'Hungarian',  'Magyar' ],
+	it => [ 'Italian',    'Italiano' ],
+	nl => [ 'Dutch',      'Nederlands' ],
+	no => [ 'Norwegian',  'Norsk' ],
+	pl => [ 'Polish',     'Polski' ],
+	pt => [ 'Portuguese', 'Português' ],
+	ru => [ 'Russian',    'Русский' ],
+	sv => [ 'Swedish',    'Svenska' ],
+);
+
+sub languages {
+	return [ map { { code => $_, name => $LANGUAGES{$_}->[1] } }
+		sort { $a eq 'en' ? -1 : $b eq 'en' ? 1 : $LANGUAGES{$a}->[1] cmp $LANGUAGES{$b}->[1] } keys %LANGUAGES ];
+}
+
+sub _defaultLanguage {
+	my $lang = lc(Slim::Utils::Strings::getLanguage() || 'en');
+	return $LANGUAGES{$lang} ? $lang : 'en';
+}
 
 sub getDisplayName { 'PLUGIN_APODWALLPAPER' }
 
@@ -145,7 +180,6 @@ sub _state {
 sub _saveState { _write(catfile(_dir(), 'state.json'), $json->encode($_[0])) }
 
 sub status   { \%status }
-sub models   { \@models }
 sub llmTest  { $llmTest }
 sub current  { _state()->[0] }
 sub devices  { \%MODELS }
@@ -344,26 +378,74 @@ sub _text {
 
 # --- Caption -----------------------------------------------------------------
 
-# Translate the title into German with a local Ollama model; without it the
-# English title is used.
+# A few examples help small local models; only used for that language.
+my %EXAMPLES = (
+	de => [
+		[ 'The Milky Way over Monument Valley', 'Die Milchstraße über dem Monument Valley' ],
+		[ 'Comet NEOWISE at Sunset',            'Komet NEOWISE bei Sonnenuntergang' ],
+		[ 'Galaxies in Virgo',                  'Galaxien in der Jungfrau' ],
+		[ 'Northern Lights over Iceland',       'Nordlichter über Island' ],
+	],
+);
+
+sub _language {
+	my $lang = $prefs->get('language') || 'en';
+	return $LANGUAGES{$lang} ? $lang : 'en';
+}
+
+# True if captions are translated at all
+sub translating {
+	return _language() ne 'en' && ($prefs->get('translator') || 'none') ne 'none';
+}
+
+sub _prompt {
+	my ($title, $lang) = @_;
+	my $name = $LANGUAGES{$lang}->[0];
+	my $prompt = "Translate the title of an astronomy photo into $name.\n"
+		. "Rules: translate faithfully and naturally, add nothing, no parentheses, no explanations, "
+		. "use correct $name spelling including all special characters. Keep proper names and "
+		. "catalogue designations (e.g. NGC 6744, M31, BepiColombo) unchanged. Use the usual $name "
+		. "names of constellations, planets and meteor showers.\n\n";
+	if (my $ex = $EXAMPLES{$lang}) {
+		$prompt .= "Examples:\n" . join('', map { "$_->[0] -> $_->[1]\n" } @$ex) . "\n";
+	}
+	return $prompt . "Title: $title\n\n" . 'Reply only with JSON: {"caption": "<translated title>"}';
+}
+
+# Translate the title into the caption language with the chosen service.
+# Without translation (or on errors) the original English title is used.
+# $cb->($caption, $error)
 sub translate {
 	my ($title, $cb) = @_;
 	$title =~ s/^\s+|\s+$//g;
-	return $cb->($title) unless $prefs->get('llm') && $prefs->get('ollamaUrl') && $title ne '';
+	return $cb->($title) if $title eq '' || !translating();
 
-	my $prompt = join('',
-		"Du übersetzt Titel von Astronomie-Fotos ins Deutsche. Regeln: genau übersetzen, ",
-		"nichts hinzufügen, keine Klammern, keine Erklärungen, korrekte Umlaute (ä, ö, ü, ß). ",
-		"Eigennamen und Katalognamen (NGC 6744, M31, BepiColombo) bleiben unverändert. ",
-		"Sternbilder deutsch benennen (Cygnus = Schwan, Virgo = Jungfrau).\n\n",
-		"Beispiele:\n",
-		"The Milky Way over Monument Valley -> Die Milchstraße über dem Monument Valley\n",
-		"Comet NEOWISE at Sunset -> Komet NEOWISE bei Sonnenuntergang\n",
-		"Galaxies in Virgo -> Galaxien in der Jungfrau\n",
-		"Northern Lights over Iceland -> Nördliche Polarlichter über Island\n\n",
-		"Titel: $title\n\n",
-		'Antworte nur mit JSON: {"caption": "<deutscher Titel>"}',
-	);
+	my $service = $prefs->get('translator');
+	my $ok = sub {
+		my $text = shift // '';
+		$text =~ s/^\s*```(?:json)?\s*|\s*```\s*$//g;
+		my $cap = eval { JSON::XS->new->decode($text)->{caption} } // '';
+		$cap =~ s/^(Titel|Title)\s*:\s*//i;
+		$cap =~ s/\s*\([^)]*\)//g;
+		$cap =~ s/^[\s"]+|[\s"]+$//g;
+		return $cb->($cap) if length($cap) >= 3 && length($cap) <= 120;
+		$log->warn("Unusable $service response: '$text'");
+		$cb->($title, "unusable response");
+	};
+	my $err = sub {
+		$log->warn("$service error: $_[0]");
+		$cb->($title, $_[0]);
+	};
+
+	my $prompt = _prompt($title, _language());
+	return _gemini($prompt, $ok, $err) if $service eq 'gemini';
+	return _ollama($prompt, $ok, $err);
+}
+
+sub _ollama {
+	my ($prompt, $ok, $err) = @_;
+	(my $url = $prefs->get('ollamaUrl') || '') =~ s{/+$}{};
+	return $err->('no Ollama address') unless $url;
 	my $body = $json->encode({
 		model   => $prefs->get('ollamaModel'),
 		stream  => JSON::XS::false,
@@ -371,49 +453,106 @@ sub translate {
 		options => { temperature => 0 },
 		prompt  => $prompt,
 	});
-
-	(my $url = $prefs->get('ollamaUrl')) =~ s{/+$}{};
 	Slim::Networking::SimpleAsyncHTTP->new(
 		sub {
-			my $cap = eval {
-				my $outer = $json->decode($_[0]->content);
-				JSON::XS->new->decode($outer->{response})->{caption};
-			} // '';
-			$cap =~ s/^(Titel|Title)\s*:\s*//;
-			$cap =~ s/\s*\([^)]*\)//g;
-			$cap =~ s/^[\s"]+|[\s"]+$//g;
-			if (length($cap) >= 3 && length($cap) <= 120) {
-				return $cb->($cap);
-			}
-			$log->warn("Unusable Ollama response: '$cap'");
-			$cb->($title);
+			my $d = eval { $json->decode($_[0]->content) };
+			ref $d eq 'HASH' && defined $d->{response} ? $ok->($d->{response}) : $err->('unexpected response');
 		},
-		sub {
-			$log->warn("Ollama error: $_[1]");
-			$cb->($title, $_[1]);
-		},
+		sub { $err->($_[1]) },
 		{ timeout => 300 },
 	)->post("$url/api/generate", 'Content-Type' => 'application/json', $body);
 }
 
+use constant GEMINI => 'https://generativelanguage.googleapis.com/v1beta';
+
+sub _gemini {
+	my ($prompt, $ok, $err) = @_;
+	my $key = $prefs->get('geminiKey') or return $err->('no Gemini API key');
+	(my $model = $prefs->get('geminiModel') || 'gemini-flash-latest') =~ s{^models/}{};
+	my $body = $json->encode({
+		contents         => [ { parts => [ { text => $prompt } ] } ],
+		generationConfig => { temperature => 0, responseMimeType => 'application/json' },
+	});
+	Slim::Networking::SimpleAsyncHTTP->new(
+		sub {
+			my $d = eval { $json->decode($_[0]->content) };
+			my $parts = eval { $d->{candidates}->[0]->{content}->{parts} } || [];
+			my $text = join('', map { $_->{text} // '' } grep { !$_->{thought} } @$parts);
+			$text ne '' ? $ok->($text) : $err->('unexpected response');
+		},
+		sub {
+			my ($http, $error) = @_;
+			my $msg = eval { $json->decode($http->content)->{error}->{message} };
+			$err->($msg || $error);
+		},
+		{ timeout => 60 },
+	)->post(GEMINI . "/models/$model:generateContent",
+		'Content-Type' => 'application/json', 'x-goog-api-key' => $key, $body);
+}
+
 sub testLlm {
-	$llmTest = string('PLUGIN_APODWALLPAPER_TEST_RUNNING');
 	my $title = 'The Milky Way over the Alps';
+	if (!translating()) {
+		$llmTest = string('PLUGIN_APODWALLPAPER_TEST_OFF');
+		return;
+	}
+	$llmTest = string('PLUGIN_APODWALLPAPER_TEST_RUNNING');
 	translate($title, sub {
 		my ($cap, $err) = @_;
-		$llmTest = $err ? string('PLUGIN_APODWALLPAPER_TEST_ERROR') . " $err"
-		         : !$prefs->get('llm') ? string('PLUGIN_APODWALLPAPER_TEST_OFF')
-		         : "$title → $cap";
+		$llmTest = $err ? string('PLUGIN_APODWALLPAPER_TEST_ERROR') . " $err" : "$title → $cap";
 	});
 }
 
+# Settings changed: translate the current caption again (debounced, since
+# every changed setting triggers this)
+sub _retranslateSoon {
+	Slim::Utils::Timers::killTimers(undef, \&_retranslate);
+	Slim::Utils::Timers::setTimer(undef, time() + 2, \&_retranslate);
+}
+
+sub _retranslate {
+	my $cur = current() or return;
+	return if $busy;
+	translate($cur->{title}, sub {
+		my ($cap, $err) = @_;
+		return if $err;
+		my $state = _state();
+		return unless @$state && $state->[0]->{date} eq $cur->{date};
+		$state->[0]->{caption} = $cap;
+		_saveState($state);
+		_setStatus("$cur->{date}: $cap");
+	});
+}
+
+sub models { $models{ $_[1] || $_[0] } || [] }
+
 sub refreshModels {
 	(my $url = $prefs->get('ollamaUrl') || '') =~ s{/+$}{};
-	return unless $url;
-	_get("$url/api/tags", sub {
-		my $d = eval { $json->decode(shift) };
-		@models = sort map { $_->{name} } @{ ref $d eq 'HASH' && $d->{models} || [] };
-	}, sub { @models = () }, 10);
+	if ($url) {
+		_get("$url/api/tags", sub {
+			my $d = eval { $json->decode(shift) };
+			$models{ollama} = [ sort map { $_->{name} } @{ ref $d eq 'HASH' && $d->{models} || [] } ];
+		}, sub { $models{ollama} = [] }, 10);
+	}
+
+	if (my $key = $prefs->get('geminiKey')) {
+		Slim::Networking::SimpleAsyncHTTP->new(
+			sub {
+				my $d = eval { $json->decode($_[0]->content) };
+				$models{gemini} = [ sort map { (my $n = $_->{name}) =~ s{^models/}{}; $n }
+					grep {
+						$_->{name} =~ /gemini/
+						&& $_->{name} !~ /embedding|tts|image|audio|live|robotics/
+						&& grep { $_ eq 'generateContent' } @{ $_->{supportedGenerationMethods} || [] }
+					} @{ ref $d eq 'HASH' && $d->{models} || [] } ];
+			},
+			sub { $models{gemini} = [] },
+			{ timeout => 10 },
+		)->get(GEMINI . '/models?pageSize=200', 'x-goog-api-key' => $key);
+	}
+	else {
+		$models{gemini} = [];
+	}
 }
 
 

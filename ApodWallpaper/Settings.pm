@@ -1,6 +1,7 @@
 package Plugins::ApodWallpaper::Settings;
 
 use strict;
+use utf8;
 use base qw(Slim::Web::Settings);
 
 use POSIX qw(strftime);

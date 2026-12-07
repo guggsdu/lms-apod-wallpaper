@@ -10,6 +10,7 @@ package Plugins::ApodWallpaper::Plugin;
 # fetches it from there and does cropping, dimming and the caption itself.
 
 use strict;
+use utf8;
 use base qw(Slim::Plugin::Base);
 
 use Digest::SHA qw(sha1_hex);

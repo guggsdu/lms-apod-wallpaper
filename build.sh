@@ -74,6 +74,7 @@ open("repo.xml", "w").write(f"""<?xml version="1.0"?>
 			<desc lang="EN">NASA Astronomy Picture of the Day as clock wallpaper on Squeezebox Touch and Radio, with an optional caption translated into your language (Ollama or Google Gemini).</desc>
 			<desc lang="DE">NASA-Bild des Tages als Hintergrund der Uhr auf Squeezebox Touch und Radio, optional mit Bildunterschrift in deiner Sprache (übersetzt mit Ollama oder Google Gemini).</desc>
 			<creator>guggsdu</creator>
+			<link>https://github.com/guggsdu/lms-apod-wallpaper</link>
 			<category>tools</category>
 			<url>{base_url}/ApodWallpaper-{version}.zip</url>
 			<sha>{sha}</sha>

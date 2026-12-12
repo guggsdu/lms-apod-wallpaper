@@ -65,6 +65,10 @@ public picture titles) to improve its services.
 3. Commit and push `repo.xml`, then create the GitHub release `v<version>`
    with the ZIP from `dist/` attached.
 
+## Support
+
+Questions, feedback and bug reports: [announcement thread in the Lyrion forums](https://forums.lyrion.org/forum/user-forums/3rd-party-software/1846225-announce-apodwallpaper-nasa-picture-of-the-day-as-clock-wallpaper), or open an issue here on GitHub.
+
 ## License
 
 MIT – see [LICENSE](LICENSE). Copyright (c) 2026 guggsdu.

@@ -315,7 +315,9 @@ sub _apod {
 			my $img = $d->{hdurl} || '';
 			return $cb->(undef) unless ($d->{media_type} || '') eq 'image' && $img =~ m{^https?://};
 			$img =~ s{\?.*$}{?w=1600&h=1600&fit=clip} if $img =~ m{/dynamicimage/};
-			(my $expl = _text($d->{explanation} // '')) =~ s/^Explanation:\s*//;
+			# the explanation is followed by "<br><br>Watch: ...", "Tomorrow's picture: ..."
+			my ($expl) = split /(?:<br\s*\/?>\s*){2}/i, $d->{explanation} // '';
+			($expl = _text($expl)) =~ s/^Explanation:\s*//;
 			return $cb->({
 				date        => $d->{date},
 				title       => _text($d->{title} // ''),
@@ -387,8 +389,19 @@ sub _apodArticle {
 	}, $fail);
 }
 
+# 0.3.0 stored explanations with the trailing "Watch: ... Tomorrow's picture: ..."
+# glued on; cut that off when showing them.
+sub _cleanExplanation {
+	my $t = shift // '';
+	if ($t =~ s/\s*Tomorrow's picture:.*$//s) {
+		$t =~ s/(?<=[.!?])\s*[A-Z][\w' ]{0,30}:\s.*$//s;
+	}
+	return $t;
+}
+
 sub _text {
 	my $t = shift;
+	$t =~ s/<(?:br|\/?p|\/?div|\/?li)\b[^>]*>/ /gi;   # line breaks/blocks: keep words apart
 	$t =~ s/<[^>]+>//g;
 	$t = decode_entities($t);
 	$t =~ s/\s+/ /g;
@@ -788,7 +801,7 @@ HTML
 			$e->($cur->{caption} || $cur->{title}),
 			$e->($cur->{title}), $e->($cur->{page} || _pageUrl($cur->{date})),
 			$e->($cur->{date}), $e->($cur->{date}), $e->($cur->{title}),
-			$e->($cur->{explanation}),
+			$e->(_cleanExplanation($cur->{explanation})),
 			$e->(string('PLUGIN_APODWALLPAPER_HISTORY')), $history);
 	}
 	else {

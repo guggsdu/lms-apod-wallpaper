@@ -145,6 +145,7 @@ sub initPlugin {
 
 	schedule();
 	refreshModels();
+	Slim::Utils::Timers::setTimer(undef, time() + 30, \&_fixLinks);
 
 	# no picture yet: fetch one soon
 	Slim::Utils::Timers::setTimer(undef, time() + 20, sub { run() }) unless @{ _state() };
@@ -323,6 +324,7 @@ sub _apod {
 				title       => _text($d->{title} // ''),
 				explanation => $expl,
 				url         => $img,
+				page        => _article($d->{permalink}),
 			});
 		}
 		$log->warn('APOD API: unexpected response, using website');
@@ -369,6 +371,12 @@ sub _apodArticle {
 	_get($url, sub {
 		my $html = decode('UTF-8', shift);
 		my ($img) = $html =~ /<meta property="og:image" content="([^"]+)"/;
+		my ($page) = $html =~ /<meta property="og:url" content="([^"]+)"/;
+		# apod.nasa.gov/apod/apYYMMDD.html no longer leads to that day (it
+		# redirects to the newest picture): accept only the requested date
+		if ($page && $page =~ m{/apod-(\d{4})-([a-z]+)-(\d{1,2})-} && $MONTHS{$2}) {
+			return $cb->(undef) if sprintf('%04d-%02d-%02d', $1, $MONTHS{$2}, $3) ne $date;
+		}
 		# skip videos and pages without an APOD picture
 		return $cb->(undef) unless $img && $img =~ m{/apod/};
 		my ($title) = $html =~ /<meta property="og:title" content="(?:APOD: [^-]*- )?(.*?)(?: - NASA Science)?"/;
@@ -385,6 +393,7 @@ sub _apodArticle {
 			title       => decode_entities($title // ''),
 			explanation => $expl,
 			url         => decode_entities($img),
+			page        => _article(decode_entities($page // '')),
 		});
 	}, $fail);
 }
@@ -634,7 +643,7 @@ sub _process {
 				return $cb->(0);
 			}
 
-			$entry->{page} = _pageUrl($entry->{date});
+			$entry->{page} ||= _pageUrl($entry->{date});
 			my @new = ($entry, grep { $_->{date} ne $entry->{date} } @$state);
 			for my $old (splice(@new, KEEP)) {
 				unlink glob(catfile(_dir(), "$old->{date}*.jpg"));
@@ -672,9 +681,39 @@ sub _images {
 	}
 }
 
-sub _pageUrl {
-	my ($y, $m, $d) = split /-/, shift;
-	return sprintf('https://apod.nasa.gov/apod/ap%02d%02d%02d.html', $y % 100, $m, $d);
+# Link to the NASA article of a day. The article address contains the title,
+# so it cannot be built from the date; it comes from the API (permalink) or
+# the website (og:url). Fallback: the APOD start page.
+sub _pageUrl { 'https://science.nasa.gov/apod/' }
+
+sub _article {
+	my $url = shift // '';
+	return $url =~ m{^https://science\.nasa\.gov/[^"<>\s]+$} ? $url : undef;
+}
+
+# Pictures stored before 0.3.2 link to apod.nasa.gov/apod/apYYMMDD.html, which
+# now redirects to the newest picture. Look up the real article links once.
+sub _fixLinks {
+	my @todo = grep { !_article($_->{page}) } @{ _state() };
+	(my $api = $prefs->get('apiUrl') || '') =~ s{/+$}{};
+	return unless @todo && $api =~ /wp-json/;
+	my $next;
+	$next = sub {
+		my $e = shift @todo or return undef $next;
+		my ($y, $m, $d) = split /-/, $e->{date};
+		_get(sprintf('%s/%02d%02d%02d', $api, $y % 100, $m, $d), sub {
+			my $r = eval { $json->decode(shift) };
+			$r = $r->[0] if ref $r eq 'ARRAY';
+			my $link = ref $r eq 'HASH' && ($r->{date} // '') eq $e->{date} && _article($r->{permalink});
+			if ($link) {
+				my $state = _state();
+				$_->{page} = $link for grep { $_->{date} eq $e->{date} } @$state;
+				_saveState($state);
+			}
+			$next->();
+		}, sub { $next->() }, 20);
+	};
+	$next->();
 }
 
 
@@ -782,7 +821,7 @@ sub _page {
 	if (my $cur = $state->[0]) {
 		my $history = join("\n", map {
 			sprintf('<a class="item" href="%s" title="%s"><img src="%s.jpg" loading="lazy" alt=""><span>%s<small>%s</small></span></a>',
-				$e->($_->{page} || _pageUrl($_->{date})), $e->($_->{title}), $e->($_->{date}),
+				$e->(_article($_->{page}) || _pageUrl()), $e->($_->{title}), $e->($_->{date}),
 				$e->($_->{caption} || $_->{title}), _de($_->{date}))
 		} @$state[1 .. $#$state]);
 
@@ -799,7 +838,7 @@ sub _page {
 HTML
 			$e->(string('PLUGIN_APODWALLPAPER_CURRENT')), _de($cur->{date}),
 			$e->($cur->{caption} || $cur->{title}),
-			$e->($cur->{title}), $e->($cur->{page} || _pageUrl($cur->{date})),
+			$e->($cur->{title}), $e->(_article($cur->{page}) || _pageUrl()),
 			$e->($cur->{date}), $e->($cur->{date}), $e->($cur->{title}),
 			$e->(_cleanExplanation($cur->{explanation})),
 			$e->(string('PLUGIN_APODWALLPAPER_HISTORY')), $history);
